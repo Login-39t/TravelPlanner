@@ -1,0 +1,889 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ destination.name }}, {{ destination.country }} - DriftAway{% endblock %}
+
+{% block content %}
+<style>
+/* Super Expanded Gallery Hover Effect */
+.gallery-image {
+    transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    cursor: default;
+    position: relative;
+}
+
+.gallery-item {
+    position: relative;
+    overflow: visible;
+    border-radius: 10px;
+    transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    z-index: 1;
+}
+
+.gallery-item:hover {
+    z-index: 999;
+    transform: translateY(-20px);
+}
+
+.gallery-image:hover {
+    transform: scale(1.4);
+    filter: brightness(1.15) contrast(1.1) saturate(1.2);
+    border-radius: 15px;
+    position: relative;
+}
+
+/* Keep text completely unchanged on hover */
+.gallery-text {
+    transition: none;
+    margin-top: 8px;
+    color: inherit;
+    font-weight: inherit;
+    transform: none;
+    text-shadow: none;
+}
+
+/* Ensure no text effects on hover */
+.gallery-item:hover .gallery-text {
+    color: inherit;
+    font-weight: inherit;
+    transform: none;
+    text-shadow: none;
+}
+
+/* Subtle glow around the container */
+.gallery-item:hover::after {
+    content: '';
+    position: absolute;
+    top: -15px;
+    left: -15px;
+    right: -15px;
+    bottom: -15px;
+    background: radial-gradient(circle, rgba(230, 197, 71, 0.1) 0%, transparent 70%);
+    border-radius: 20px;
+    z-index: -1;
+}
+
+/* Red location icons for activities */
+.fa-map-marker-alt {
+    color: #dc3545 !important;
+}
+
+/* Responsive adjustments for smooth zoom-out */
+@media (max-width: 768px) {
+    .gallery-image:hover {
+        transform: scale(1.3);
+    }
+
+    .gallery-item:hover {
+        transform: translateY(-10px);
+    }
+}
+
+@media (max-width: 576px) {
+    .gallery-image:hover {
+        transform: scale(1.2);
+    }
+
+    .gallery-item:hover {
+        transform: translateY(-8px);
+    }
+}
+
+/* Ensure the expanded image appears above everything */
+.gallery-item:hover {
+    position: relative;
+    z-index: 9999 !important;
+}
+</style>
+<!-- Hero Section with Destination Image -->
+<div class="hero-section text-white text-center py-0" style="background: none; position: relative; overflow: hidden; min-height: 400px;">
+    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 0;">
+        <img src="{{ url_for('static', filename=destination.image.replace('static/', '')) }}" alt="{{ destination.name }}" class="img-fluid" style="width: 100%; height: 100%; object-fit: cover;">
+    </div>
+    <div class="container py-5 position-relative" style="z-index: 1;">
+        <div style="background-color: rgba(0,0,0,0.5); padding: 40px 20px; border-radius: 10px;">
+            <h1 class="display-3 fw-bold mb-3">{{ destination.name }}</h1>
+            <h2 class="h4 mb-4">{{ destination.country }}</h2>
+            <p class="lead mb-4">{{ destination.description }}</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{{ url_for('plan_trip') }}?destination={{ destination.id }}" class="btn btn-primary btn-lg px-5 py-3">
+                    <i class="fas fa-calendar-alt me-2"></i>Plan Your Trip
+                </a>
+                <a href="{{ url_for('all_destinations') }}" class="btn btn-outline-light btn-lg px-4 py-3">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Destinations
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Destination Details -->
+<div class="container py-5">
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- About Section -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">
+                        <i class="fas fa-info-circle text-primary me-2"></i>About {{ destination.name }}
+                    </h3>
+                    <p class="lead">{{ destination.description }}</p>
+                    <p>{{ destination.name }} in {{ destination.country }} offers an incredible travel experience with a perfect blend of culture, adventure, and relaxation. Whether you're seeking historical landmarks, natural beauty, or vibrant local life, this destination has something special for every type of traveler.</p>
+                </div>
+            </div>
+
+            <!-- Popular Activities Section -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">
+                        <i class="fas fa-star text-warning me-2"></i>Popular Activities & Attractions
+                    </h3>
+                    <div class="row">
+                        {% for activity in destination.popular_activities %}
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h5 class="mb-1">{{ activity }}</h5>
+                                    <p class="text-muted mb-0">Experience the best of {{ activity.lower() }} in {{ destination.name }}.</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gallery Section -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">
+                        <i class="fas fa-images text-success me-2"></i>Photo Gallery
+                    </h3>
+                    <div class="row">
+                        {% if destination.id == 1 %}
+                            <!-- Paris Gallery -->
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/paris/eiffel_tower.jpg"
+                                         alt="Eiffel Tower"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover;">
+                                    <div class="mt-2">
+                                        <small class="fw-bold gallery-text">Eiffel Tower</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/paris/louvre_museum.jpg"
+                                         alt="Louvre Museum"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover;">
+                                    <div class="mt-2">
+                                        <small class="fw-bold gallery-text">Louvre Museum</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/paris/notre_dame.jpg"
+                                         alt="Notre Dame"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover;">
+                                    <div class="mt-2">
+                                        <small class="fw-bold gallery-text">Notre Dame</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/paris/seine_cruise.jpg"
+                                         alt="Seine River Cruise"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover;">
+                                    <div class="mt-2">
+                                        <small class="fw-bold gallery-text">Seine River Cruise</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% elif destination.id == 2 %}
+                            <!-- Tokyo Gallery -->
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/tokyo/tokyo_tower.jpg"
+                                         alt="Tokyo Tower"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/tokyo/tokyo_tower.jpg', 'Tokyo Tower')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Tokyo Tower</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/tokyo/senso_ji_temple.jpg"
+                                         alt="Senso-ji Temple"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/tokyo/senso_ji_temple.jpg', 'Senso-ji Temple')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Senso-ji Temple</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/tokyo/shibuya_crossing.jpg"
+                                         alt="Shibuya Crossing"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/tokyo/shibuya_crossing.jpg', 'Shibuya Crossing')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Shibuya Crossing</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/tokyo/tsukiji_market.jpg"
+                                         alt="Tsukiji Fish Market"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/tokyo/tsukiji_market.jpg', 'Tsukiji Fish Market')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Tsukiji Fish Market</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% elif destination.id == 3 %}
+                            <!-- New York Gallery -->
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/newyork/times_square.jpg"
+                                         alt="Times Square"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/newyork/times_square.jpg', 'Times Square')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Times Square</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/newyork/central_park.jpg"
+                                         alt="Central Park"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/newyork/central_park.jpg', 'Central Park')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Central Park</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/newyork/broadway.jpg"
+                                         alt="Broadway Shows"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/newyork/broadway.jpg', 'Broadway Shows')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Broadway Shows</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% elif destination.id == 4 %}
+                            <!-- Rome Gallery -->
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/rome/vatican_museums.jpg"
+                                         alt="Vatican Museums"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/rome/vatican_museums.jpg', 'Vatican Museums')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Vatican Museums</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/rome/roman_forum.jpg"
+                                         alt="Roman Forum"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/rome/roman_forum.jpg', 'Roman Forum')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Roman Forum</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/rome/trevi_fountain.jpg"
+                                         alt="Trevi Fountain"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/rome/trevi_fountain.jpg', 'Trevi Fountain')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Trevi Fountain</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% elif destination.id == 5 %}
+                            <!-- Bali Gallery -->
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/bali/ubud_monkey_forest.jpg"
+                                         alt="Ubud Monkey Forest"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/bali/ubud_monkey_forest.jpg', 'Ubud Monkey Forest')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Ubud Monkey Forest</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/bali/tanah_lot_temple.jpg"
+                                         alt="Tanah Lot Temple"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/bali/tanah_lot_temple.jpg', 'Tanah Lot Temple')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Tanah Lot Temple</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/bali/tegallalang_rice_terraces.jpg"
+                                         alt="Tegallalang Rice Terraces"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/bali/tegallalang_rice_terraces.jpg', 'Tegallalang Rice Terraces')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Tegallalang Rice Terraces</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/bali/kuta_beach.jpg"
+                                         alt="Kuta Beach"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/bali/kuta_beach.jpg', 'Kuta Beach')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Kuta Beach</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% elif destination.id == 6 %}
+                            <!-- Barcelona Gallery -->
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/barcelona/sagrada_familia.jpg"
+                                         alt="Sagrada Familia"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/barcelona/sagrada_familia.jpg', 'Sagrada Familia')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Sagrada Familia</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/barcelona/park_guell.jpg"
+                                         alt="Park Güell"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/barcelona/park_guell.jpg', 'Park Güell')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Park Güell</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/barcelona/la_rambla.jpg"
+                                         alt="La Rambla"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/barcelona/la_rambla.jpg', 'La Rambla')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">La Rambla</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/barcelona/gothic_quarter.jpg"
+                                         alt="Gothic Quarter"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/barcelona/gothic_quarter.jpg', 'Gothic Quarter')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Gothic Quarter</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% elif destination.id == 7 %}
+                            <!-- Sydney Gallery -->
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/sydney/opera_house.jpg"
+                                         alt="Sydney Opera House"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/sydney/opera_house.jpg', 'Sydney Opera House')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Sydney Opera House</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/sydney/harbour_bridge.jpg"
+                                         alt="Harbour Bridge"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/sydney/harbour_bridge.jpg', 'Harbour Bridge')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Harbour Bridge</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/sydney/bondi_beach.jpg"
+                                         alt="Bondi Beach"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/sydney/bondi_beach.jpg', 'Bondi Beach')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Bondi Beach</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/sydney/botanic_garden.jpg"
+                                         alt="Royal Botanic Garden"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/sydney/botanic_garden.jpg', 'Royal Botanic Garden')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Royal Botanic Garden</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% elif destination.id == 8 %}
+                            <!-- Santorini Gallery -->
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/santorini/oia_sunset.jpg"
+                                         alt="Oia Sunset"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/santorini/oia_sunset.jpg', 'Oia Sunset')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Oia Sunset</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/santorini/fira_town.jpg"
+                                         alt="Fira Town"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/santorini/fira_town.jpg', 'Fira Town')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Fira Town</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/santorini/black_sand_beach.jpg"
+                                         alt="Black Sand Beach"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/santorini/black_sand_beach.jpg', 'Black Sand Beach')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Black Sand Beach</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/santorini/caldera_cruise.jpg"
+                                         alt="Caldera Cruise"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/santorini/caldera_cruise.jpg', 'Caldera Cruise')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Caldera Cruise</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% elif destination.id == 9 %}
+                            <!-- Kyoto Gallery -->
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/kyoto/fushimi_inari.jpg"
+                                         alt="Fushimi Inari Shrine"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/kyoto/fushimi_inari.jpg', 'Fushimi Inari Shrine')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Fushimi Inari Shrine</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/kyoto/kinkaku_ji.jpg"
+                                         alt="Kinkaku-ji (Golden Pavilion)"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/kyoto/kinkaku_ji.jpg', 'Kinkaku-ji (Golden Pavilion)')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Kinkaku-ji (Golden Pavilion)</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/kyoto/bamboo_grove.jpg"
+                                         alt="Bamboo Grove"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/kyoto/bamboo_grove.jpg', 'Bamboo Grove')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Bamboo Grove</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/kyoto/gion_district.jpg"
+                                         alt="Gion District"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/kyoto/gion_district.jpg', 'Gion District')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Gion District</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% elif destination.id == 10 %}
+                            <!-- Marrakech Gallery -->
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/marrakech/jemaa_el_fnaa.jpg"
+                                         alt="Jemaa el-Fnaa"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/marrakech/jemaa_el_fnaa.jpg', 'Jemaa el-Fnaa')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Jemaa el-Fnaa</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/marrakech/bahia_palace.jpg"
+                                         alt="Bahia Palace"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/marrakech/bahia_palace.jpg', 'Bahia Palace')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Bahia Palace</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/marrakech/majorelle_garden.jpg"
+                                         alt="Majorelle Garden"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/marrakech/majorelle_garden.jpg', 'Majorelle Garden')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Majorelle Garden</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/marrakech/medina_souks.jpg"
+                                         alt="Medina Souks"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/marrakech/medina_souks.jpg', 'Medina Souks')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Medina Souks</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% elif destination.id == 11 %}
+                            <!-- Maldives Gallery -->
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/maldives/scuba_diving.jpg"
+                                         alt="Scuba Diving"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/maldives/scuba_diving.jpg', 'Scuba Diving')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Scuba Diving</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/maldives/island_hopping.jpg"
+                                         alt="Island Hopping"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/maldives/island_hopping.jpg', 'Island Hopping')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Island Hopping</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/maldives/sunset_cruise.jpg"
+                                         alt="Sunset Cruise"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/maldives/sunset_cruise.jpg', 'Sunset Cruise')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Sunset Cruise</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                <div class="gallery-item">
+                                    <img src="/static/images/maldives/spa_treatments.jpg"
+                                         alt="Spa Treatments"
+                                         class="img-fluid rounded shadow-sm gallery-image"
+                                         style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openGalleryModal('/static/images/maldives/spa_treatments.jpg', 'Spa Treatments')">
+                                    <div class="mt-2">
+                                        <small class="fw-bold">Spa Treatments</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <!-- Fallback for other destinations -->
+                            <div class="col-md-4 mb-3">
+                                <img src="{{ url_for('static', filename=destination.image.replace('static/', '')) }}" alt="{{ destination.name }}" class="img-fluid rounded shadow-sm" style="height: 200px; width: 100%; object-fit: cover;">
+                                <p class="mt-2 text-muted">Gallery images coming soon for {{ destination.name }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted mt-2">
+                        <small>
+                            <i class="fas fa-info-circle me-1"></i>
+                            Explore the beauty and popular attractions of {{ destination.name }} through these stunning views.
+                        </small>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Quick Info Card -->
+            <div class="card shadow-sm mb-4 sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info me-2"></i>Quick Info
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong><i class="fas fa-globe text-primary me-2"></i>Country:</strong>
+                        <span class="ms-2">{{ destination.country }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong><i class="fas fa-wallet text-success me-2"></i>Cost Level:</strong>
+                        <span class="ms-2">
+                            {% if destination.cost_index <= 0.5 %}
+                                <span class="badge bg-success">Budget-friendly</span>
+                            {% elif destination.cost_index <= 0.7 %}
+                                <span class="badge bg-warning">Moderate</span>
+                            {% else %}
+                                <span class="badge bg-danger">Premium</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <strong><i class="fas fa-list text-info me-2"></i>Activities:</strong>
+                        <span class="ms-2">{{ destination.popular_activities|length }} popular attractions</span>
+                    </div>
+                    <hr>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('plan_trip') }}?destination={{ destination.id }}" class="btn btn-primary">
+                            <i class="fas fa-calendar-plus me-2"></i>Plan Your Trip
+                        </a>
+                        <a href="{{ url_for('all_destinations') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-eye me-2"></i>View All Destinations
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Best Time to Visit Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-calendar text-white me-2"></i>Best Time to Visit
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Peak Season:</strong> Varies by destination</p>
+                    <p class="mb-2"><strong>Weather:</strong> Check local conditions</p>
+                    <p class="mb-0"><strong>Tip:</strong> Book in advance for better deals!</p>
+                </div>
+            </div>
+
+            <!-- Travel Tips Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Travel Tips
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Research local customs</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Pack appropriate clothing</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Learn basic local phrases</li>
+                        <li class="mb-0"><i class="fas fa-check text-success me-2"></i>Keep important documents safe</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Related Destinations -->
+<div class="bg-light py-5">
+    <div class="container">
+        <h3 class="text-center mb-4">Other Popular Destinations</h3>
+        <div class="row">
+            {% for other_destination in destinations[:3] %}
+                {% if other_destination.id != destination.id %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <img src="{{ url_for('static', filename=other_destination.image.replace('static/', '')) }}" class="card-img-top" alt="{{ other_destination.name }}" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ other_destination.name }}, {{ other_destination.country }}</h5>
+                            <p class="card-text">{{ other_destination.description[:100] }}...</p>
+                            <a href="{{ url_for('destination_detail', destination_id=other_destination.id) }}" class="btn btn-outline-primary">View Details</a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Simple Hover Expand CSS -->
+<style>
+/* Gallery Hover Expand Effect */
+.gallery-hover-container {
+    position: relative;
+    overflow: visible;
+    border-radius: 10px;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    z-index: 1;
+}
+
+.gallery-hover-image {
+    transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.gallery-hover-container:hover {
+    z-index: 100;
+    transform: translateY(-10px);
+}
+
+.gallery-hover-image:hover {
+    transform: scale(1.3);
+    border-color: #E6C547;
+    box-shadow:
+        0 20px 40px rgba(230, 197, 71, 0.4),
+        0 10px 25px rgba(0, 0, 0, 0.3),
+        0 0 0 3px rgba(230, 197, 71, 0.2);
+    filter: brightness(1.15) contrast(1.1) saturate(1.2);
+    border-radius: 15px;
+}
+
+/* Text enhancement on hover */
+.gallery-hover-container:hover .gallery-text {
+    color: #E6C547;
+    font-weight: 700;
+    transform: scale(1.1);
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.gallery-text {
+    transition: all 0.3s ease;
+    margin-top: 8px;
+}
+
+/* Add a subtle background glow */
+.gallery-hover-container:hover::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    background: radial-gradient(circle, rgba(230, 197, 71, 0.1) 0%, transparent 70%);
+    border-radius: 20px;
+    z-index: -1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .gallery-hover-image:hover {
+        transform: scale(1.2);
+    }
+}
+
+@media (max-width: 576px) {
+    .gallery-hover-image:hover {
+        transform: scale(1.15);
+    }
+}
+</style>
+
+<script>
+// Simple hover gallery - no modal needed!
+console.log('✅ Simple hover gallery loaded - just hover over images to see them expand!');
+</script>
+{% endblock %}

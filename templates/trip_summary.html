@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Trip Summary - DriftAway{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Your Trip to {{ destination.name }}</h1>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Trip Summary Card -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Trip Summary</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Destination:</strong> {{ destination.name }}, {{ destination.country }}</p>
+                            <p><strong>Dates:</strong> {{ start_date.strftime('%B %d, %Y') }} - {{ end_date.strftime('%B %d, %Y') }}</p>
+                            <p><strong>Duration:</strong> {{ duration }} days</p>
+                            <p><strong>Travelers:</strong> {{ travelers }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <img src="{{ url_for('static', filename=destination.image.replace('static/', '')) }}" alt="{{ destination.name }}" class="img-fluid rounded">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Itinerary Card -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Your Itinerary</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="accordion" id="itineraryAccordion">
+                        {% for day in trip.itinerary %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading{{ day.day }}">
+                                <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ day.day }}" aria-expanded="{{ 'true' if loop.first else 'false' }}" aria-controls="collapse{{ day.day }}">
+                                    Day {{ day.day }} - {{ day.date }}
+                                </button>
+                            </h2>
+                            <div id="collapse{{ day.day }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" aria-labelledby="heading{{ day.day }}" data-bs-parent="#itineraryAccordion">
+                                <div class="accordion-body">
+                                    <ul class="list-group list-group-flush">
+                                        {% for activity in day.activities %}
+                                        <li class="list-group-item">
+                                            <i class="fas fa-check-circle text-success me-2"></i> {{ activity }}
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Budget Card -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Budget Estimate</h4>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h5 class="text-center">Total: ₹{{ trip.budget.total }}</h5>
+                        <canvas id="budgetChart" width="400" height="400"></canvas>
+                    </div>
+                    
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Accommodation
+                            <span class="badge bg-primary rounded-pill">₹{{ trip.budget.accommodation }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Food
+                            <span class="badge bg-primary rounded-pill">₹{{ trip.budget.food }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Activities
+                            <span class="badge bg-primary rounded-pill">₹{{ trip.budget.activities }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Transportation
+                            <span class="badge bg-primary rounded-pill">₹{{ trip.budget.transportation }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Actions Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Actions</h4>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('plan_trip') }}" class="btn btn-outline-primary">Plan Another Trip</a>
+                        <button class="btn btn-outline-primary" onclick="window.print()">Print Itinerary</button>
+                        {% if is_logged_in %}
+                            <a href="{{ url_for('save_trip') }}" class="btn btn-primary">Save Trip</a>
+                        {% else %}
+                            <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Save Trip</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Budget chart
+        const ctx = document.getElementById('budgetChart').getContext('2d');
+        const budgetChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Accommodation', 'Food', 'Activities', 'Transportation'],
+                datasets: [{
+                    data: [
+                        {{ trip.budget.accommodation }},
+                        {{ trip.budget.food }},
+                        {{ trip.budget.activities }},
+                        {{ trip.budget.transportation }}
+                    ],
+                    backgroundColor: [
+                        '#3498db',
+                        '#2ecc71',
+                        '#f1c40f',
+                        '#e74c3c'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
+

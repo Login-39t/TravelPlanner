@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Destinations - DriftAway{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Explore Destinations</h1>
+    
+    <div class="row">
+        {% for destination in destinations %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="{{ url_for('static', filename=destination.image.replace('static/', '')) }}" class="card-img-top" alt="{{ destination.name }}" style="height: 200px; object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title">{{ destination.name }}, {{ destination.country }}</h5>
+                    <p class="card-text">{{ destination.description }}</p>
+                    <h6 class="mb-2">Popular Activities:</h6>
+                    <ul class="mb-3">
+                        {% for activity in destination.popular_activities[:3] %}
+                        <li>{{ activity }}</li>
+                        {% endfor %}
+                        {% if destination.popular_activities|length > 3 %}
+                        <li>And more...</li>
+                        {% endif %}
+                    </ul>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('destination_detail', destination_id=destination.id) }}" class="btn btn-outline-primary">View Details</a>
+                        <a href="{{ url_for('plan_trip') }}?destination={{ destination.id }}" class="btn btn-primary">Plan a Trip</a>
+                    </div>
+                </div>
+                <div class="card-footer text-muted">
+                    <small>Cost Index: 
+                        {% if destination.cost_index <= 0.5 %}
+                            Budget-friendly
+                        {% elif destination.cost_index <= 0.7 %}
+                            Moderate
+                        {% else %}
+                            Premium
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Minimal Gallery Test - {{ destination.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1>Minimal Gallery Test: {{ destination.name }}</h1>
+    
+    <!-- Debug Info -->
+    <div class="alert alert-info">
+        <h5>Debug Information:</h5>
+        <p><strong>Destination:</strong> {{ destination.name }}, {{ destination.country }}</p>
+        <p><strong>Gallery Images Count:</strong> {{ destination.gallery_images|length if destination.gallery_images else 0 }}</p>
+        <p><strong>Activities Count:</strong> {{ destination.popular_activities|length }}</p>
+    </div>
+
+    <!-- Gallery Section -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Photo Gallery</h3>
+        </div>
+        <div class="card-body">
+            {% if destination.gallery_images %}
+                <div class="row">
+                    {% for gallery_image in destination.gallery_images %}
+                    <div class="col-md-3 mb-3">
+                        <div class="border p-2">
+                            <h6>{{ destination.popular_activities[loop.index0] if loop.index0 < destination.popular_activities|length else 'Image ' + loop.index|string }}</h6>
+                            <img src="{{ url_for('static', filename=gallery_image.replace('static/', '')) }}" 
+                                 alt="{{ destination.popular_activities[loop.index0] if loop.index0 < destination.popular_activities|length else destination.name }}" 
+                                 class="img-fluid gallery-image" 
+                                 style="height: 150px; width: 100%; object-fit: cover; cursor: pointer; border: 2px solid #ddd;"
+                                 onclick="openModal('{{ url_for('static', filename=gallery_image.replace('static/', '')) }}', '{{ destination.popular_activities[loop.index0] if loop.index0 < destination.popular_activities|length else destination.name }}')"
+                                 onload="this.style.borderColor='green'; console.log('Image loaded: {{ gallery_image }}')"
+                                 onerror="this.style.borderColor='red'; this.alt='Failed to load'; console.error('Failed to load: {{ gallery_image }}')">
+                            <p class="small mt-1">Path: {{ gallery_image }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-danger">No gallery images found for this destination.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Test Buttons -->
+    <div class="mt-4">
+        <button type="button" class="btn btn-primary" onclick="testModal()">Test Modal</button>
+        <button type="button" class="btn btn-secondary" onclick="showDebugInfo()">Show Debug Info</button>
+        <a href="{{ url_for('simple_test') }}" class="btn btn-info">Simple Test</a>
+        <a href="{{ url_for('destination_detail', destination_id=destination.id) }}" class="btn btn-success">Full Gallery</a>
+    </div>
+
+    <!-- Debug Output -->
+    <div id="debug-output" class="mt-4" style="display: none;">
+        <div class="alert alert-secondary">
+            <h5>Debug Output:</h5>
+            <div id="debug-content"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Simple Modal -->
+<div class="modal fade" id="galleryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Gallery Image</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" alt="" class="img-fluid" style="max-height: 500px;">
+                <p id="modalDescription" class="mt-3"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+console.log('Minimal gallery page loaded');
+
+// Test modal function
+function testModal() {
+    console.log('Testing modal...');
+    const modal = document.getElementById('galleryModal');
+    const modalImage = document.getElementById('modalImage');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDescription = document.getElementById('modalDescription');
+    
+    if (modal && modalImage && modalTitle && modalDescription) {
+        modalImage.src = '/static/images/paris/eiffel_tower.jpg';
+        modalImage.alt = 'Test Image';
+        modalTitle.textContent = 'Test Modal';
+        modalDescription.textContent = 'This is a test of the modal functionality.';
+        
+        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+            const bsModal = new bootstrap.Modal(modal);
+            bsModal.show();
+            console.log('Modal opened successfully');
+        } else {
+            console.error('Bootstrap Modal not available');
+            alert('Bootstrap Modal not available');
+        }
+    } else {
+        console.error('Modal elements not found');
+        alert('Modal elements not found');
+    }
+}
+
+// Open modal with specific image
+function openModal(imageSrc, imageTitle) {
+    console.log('Opening modal with:', imageSrc, imageTitle);
+    
+    const modal = document.getElementById('galleryModal');
+    const modalImage = document.getElementById('modalImage');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDescription = document.getElementById('modalDescription');
+    
+    if (modal && modalImage && modalTitle && modalDescription) {
+        modalImage.src = imageSrc;
+        modalImage.alt = imageTitle;
+        modalTitle.textContent = imageTitle;
+        modalDescription.textContent = `{{ destination.name }}, {{ destination.country }} - ${imageTitle}`;
+        
+        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+            const bsModal = new bootstrap.Modal(modal);
+            bsModal.show();
+            console.log('Modal opened with image:', imageSrc);
+        } else {
+            console.error('Bootstrap Modal not available');
+            alert('Bootstrap Modal not available');
+        }
+    } else {
+        console.error('Modal elements not found');
+        alert('Modal elements not found');
+    }
+}
+
+// Show debug information
+function showDebugInfo() {
+    const debugOutput = document.getElementById('debug-output');
+    const debugContent = document.getElementById('debug-content');
+    
+    const info = [
+        'Bootstrap loaded: ' + (typeof bootstrap !== 'undefined' ? 'Yes' : 'No'),
+        'Bootstrap Modal available: ' + (typeof bootstrap !== 'undefined' && bootstrap.Modal ? 'Yes' : 'No'),
+        'Gallery images found: ' + document.querySelectorAll('.gallery-image').length,
+        'Modal element exists: ' + (document.getElementById('galleryModal') ? 'Yes' : 'No'),
+        'Current URL: ' + window.location.href,
+        'Console errors: Check browser console for any red error messages'
+    ];
+    
+    debugContent.innerHTML = info.map(item => '<p>' + item + '</p>').join('');
+    debugOutput.style.display = 'block';
+}
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded, initializing...');
+    console.log('Bootstrap available:', typeof bootstrap !== 'undefined');
+    console.log('Gallery images found:', document.querySelectorAll('.gallery-image').length);
+});
+</script>
+{% endblock %}

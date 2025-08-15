@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Paths - {{ destination.name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container py-5">
+        <h1>Debug Paths for {{ destination.name }}</h1>
+        
+        <div class="alert alert-info">
+            <h5>Destination Info:</h5>
+            <p><strong>Name:</strong> {{ destination.name }}</p>
+            <p><strong>ID:</strong> {{ destination.id }}</p>
+            <p><strong>Gallery Images Count:</strong> {{ destination.gallery_images|length if destination.gallery_images else 0 }}</p>
+        </div>
+
+        <h3>Gallery Images Debug:</h3>
+        {% if destination.gallery_images %}
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Index</th>
+                            <th>Raw Path</th>
+                            <th>Processed Path</th>
+                            <th>URL Generated</th>
+                            <th>Activity</th>
+                            <th>Test Image</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for gallery_image in destination.gallery_images %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><code>{{ gallery_image }}</code></td>
+                            <td><code>{{ gallery_image.replace('static/', '') }}</code></td>
+                            <td><code>{{ url_for('static', filename=gallery_image.replace('static/', '')) }}</code></td>
+                            <td>{{ destination.popular_activities[loop.index0] if loop.index0 < destination.popular_activities|length else 'N/A' }}</td>
+                            <td>
+                                <img src="{{ url_for('static', filename=gallery_image.replace('static/', '')) }}" 
+                                     alt="Test" 
+                                     style="width: 100px; height: 60px; object-fit: cover;"
+                                     onload="this.style.border='2px solid green'; this.nextElementSibling.textContent='✅ Loaded'"
+                                     onerror="this.style.border='2px solid red'; this.nextElementSibling.textContent='❌ Failed'">
+                                <span>⏳ Loading...</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-danger">No gallery images found!</p>
+        {% endif %}
+
+        <h3>Direct Path Tests:</h3>
+        <div class="row">
+            <div class="col-md-3">
+                <h5>Test 1: Direct Static Path</h5>
+                <img src="/static/images/paris/eiffel_tower.jpg" 
+                     alt="Direct path test" 
+                     class="img-fluid border"
+                     style="height: 150px; width: 100%; object-fit: cover;"
+                     onload="document.getElementById('test1').innerHTML='✅ Success'"
+                     onerror="document.getElementById('test1').innerHTML='❌ Failed'">
+                <p id="test1">⏳ Testing...</p>
+            </div>
+            
+            <div class="col-md-3">
+                <h5>Test 2: URL For Helper</h5>
+                <img src="{{ url_for('static', filename='images/paris/eiffel_tower.jpg') }}" 
+                     alt="URL for test" 
+                     class="img-fluid border"
+                     style="height: 150px; width: 100%; object-fit: cover;"
+                     onload="document.getElementById('test2').innerHTML='✅ Success'"
+                     onerror="document.getElementById('test2').innerHTML='❌ Failed'">
+                <p id="test2">⏳ Testing...</p>
+            </div>
+            
+            <div class="col-md-3">
+                <h5>Test 3: From Gallery Data</h5>
+                {% if destination.gallery_images %}
+                <img src="{{ url_for('static', filename=destination.gallery_images[0].replace('static/', '')) }}" 
+                     alt="Gallery data test" 
+                     class="img-fluid border"
+                     style="height: 150px; width: 100%; object-fit: cover;"
+                     onload="document.getElementById('test3').innerHTML='✅ Success'"
+                     onerror="document.getElementById('test3').innerHTML='❌ Failed'">
+                <p id="test3">⏳ Testing...</p>
+                {% else %}
+                <p>No gallery images to test</p>
+                {% endif %}
+            </div>
+            
+            <div class="col-md-3">
+                <h5>Test 4: Alternative Path</h5>
+                <img src="{{ url_for('static', filename='images/paris/louvre_museum.jpg') }}" 
+                     alt="Alternative test" 
+                     class="img-fluid border"
+                     style="height: 150px; width: 100%; object-fit: cover;"
+                     onload="document.getElementById('test4').innerHTML='✅ Success'"
+                     onerror="document.getElementById('test4').innerHTML='❌ Failed'">
+                <p id="test4">⏳ Testing...</p>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h3>Debug Information:</h3>
+            <div class="bg-light p-3 rounded">
+                <p><strong>Current URL:</strong> {{ request.url }}</p>
+                <p><strong>Base URL:</strong> {{ request.url_root }}</p>
+                <p><strong>Static URL:</strong> {{ url_for('static', filename='') }}</p>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a href="{{ url_for('destination_detail', destination_id=destination.id) }}" class="btn btn-primary">Back to Gallery</a>
+            <a href="{{ url_for('simple_test') }}" class="btn btn-secondary">Simple Test</a>
+            <a href="{{ url_for('gallery_status') }}" class="btn btn-info">Gallery Status</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Travel Planner Pro{% endblock %}
+
+{% block content %}
+<div class="hero-section text-white text-center py-0" style="background: none; position: relative; overflow: hidden; min-height: 500px;">
+    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 0;">
+        <img src="{{ url_for('static', filename='images/santorini.jpg') }}" alt="Dream Vacation" class="img-fluid" style="width: 100%; height: 100%; object-fit: cover;">
+    </div>
+    <div class="container py-5 position-relative" style="z-index: 1;">
+        <div style="background-color: rgba(0,0,0,0.4); padding: 40px 20px; border-radius: 10px;">
+            <h1 class="display-3 fw-bold mb-4">Plan Your Dream Vacation</h1>
+            <p class="lead mb-4">Create personalized travel itineraries with budget estimates in minutes</p>
+            <a href="{{ url_for('plan_trip') }}" class="btn btn-primary btn-lg px-5 py-3" style="box-shadow: none;">Start Planning</a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-map-marked-alt fa-3x text-primary mb-3"></i>
+                    <h3 class="card-title">Choose Destinations</h3>
+                    <p class="card-text">Select from popular destinations around the world or discover new places to explore.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar-alt fa-3x text-primary mb-3"></i>
+                    <h3 class="card-title">Create Itineraries</h3>
+                    <p class="card-text">Get personalized day-by-day itineraries based on your interests and preferences.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <i class="fas fa-wallet fa-3x text-primary mb-3"></i>
+                    <h3 class="card-title">Budget Estimates</h3>
+                    <p class="card-text">Plan your expenses with detailed budget breakdowns for accommodation, food, and activities.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="text-center mb-4">Popular Destinations</h2>
+    <div class="row">
+        {% for destination in destinations[:3] %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="{{ url_for('static', filename=destination.image.replace('static/', '')) }}" class="card-img-top" alt="{{ destination.name }}">
+                <div class="card-body">
+                    <h5 class="card-title">{{ destination.name }}, {{ destination.country }}</h5>
+                    <p class="card-text">{{ destination.description }}</p>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('destination_detail', destination_id=destination.id) }}" class="btn btn-outline-primary">View Details</a>
+                        <a href="{{ url_for('plan_trip') }}?destination={{ destination.id }}" class="btn btn-primary">Plan a Trip</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+
+
+
+
+
+
+

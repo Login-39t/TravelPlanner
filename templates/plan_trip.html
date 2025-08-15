@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Plan Your Trip - DriftAway{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Plan Your Trip</h1>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form action="{{ url_for('plan_trip') }}" method="post">
+                        <div class="mb-3">
+                            <label for="destination" class="form-label">Destination</label>
+                            <select class="form-select" id="destination" name="destination" required>
+                                <option value="" {% if not selected_destination %}selected{% endif %} disabled>Select a destination</option>
+                                {% for destination in destinations %}
+                                <option value="{{ destination.id }}" {% if selected_destination and selected_destination.id == destination.id %}selected{% endif %}>
+                                    {{ destination.name }}, {{ destination.country }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="start_date" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="start_date" name="start_date" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="end_date" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="end_date" name="end_date" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="travelers" class="form-label">Number of Travelers</label>
+                            <input type="number" class="form-control" id="travelers" name="travelers" min="1" value="1" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Budget Preference</label>
+                            <div class="d-flex">
+                                <div class="form-check me-4">
+                                    <input class="form-check-input" type="radio" name="budget_preference" id="budget" value="budget" checked>
+                                    <label class="form-check-label" for="budget">Budget</label>
+                                </div>
+                                <div class="form-check me-4">
+                                    <input class="form-check-input" type="radio" name="budget_preference" id="standard" value="standard">
+                                    <label class="form-check-label" for="standard">Standard</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="budget_preference" id="luxury" value="luxury">
+                                    <label class="form-check-label" for="luxury">Luxury</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Interests (Select all that apply)</label>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="interests" id="sightseeing" value="Sightseeing">
+                                        <label class="form-check-label" for="sightseeing">Sightseeing</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="interests" id="food" value="Food & Dining">
+                                        <label class="form-check-label" for="food">Food & Dining</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="interests" id="nature" value="Nature">
+                                        <label class="form-check-label" for="nature">Nature</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="interests" id="history" value="History">
+                                        <label class="form-check-label" for="history">History</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="interests" id="adventure" value="Adventure">
+                                        <label class="form-check-label" for="adventure">Adventure</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="interests" id="relaxation" value="Relaxation">
+                                        <label class="form-check-label" for="relaxation">Relaxation</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Generate Trip Plan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Planning Tips</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">Consider the best season to visit your destination</li>
+                        <li class="list-group-item">Check visa requirements before planning</li>
+                        <li class="list-group-item">Research local customs and traditions</li>
+                        <li class="list-group-item">Consider travel insurance for your trip</li>
+                        <li class="list-group-item">Check for any travel advisories or restrictions</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
